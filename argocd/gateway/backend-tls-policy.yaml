@@ -1,0 +1,16 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: BackendTLSPolicy
+metadata:
+  name: argocd-server-tls
+  namespace: argocd
+spec:
+  targetRefs:
+    - group: ""
+      kind: Service
+      name: argocd-server
+  validation:
+    hostname: argocd.tpcloudlab.co.uk
+    caCertificateRefs:
+      - group: ""
+        kind: ConfigMap
+        name: argocd-server-ca-cert

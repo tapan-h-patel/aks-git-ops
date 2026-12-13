@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: argocd-tls-sync
+  namespace: argocd
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: argocd-tls-sync
+  template:
+    metadata:
+      labels:
+        app: argocd-tls-sync
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: argocd-tls-sync
+      containers:
+        - name: sync
+          image: docker.io/library/busybox:1.37.0
+          command: ["/bin/sh", "-c", "sleep 2147483647"]
+          volumeMounts:
+            - name: certificate
+              mountPath: /mnt/certificate
+              readOnly: true
+      volumes:
+        - name: certificate
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: argocd-gateway-certificate

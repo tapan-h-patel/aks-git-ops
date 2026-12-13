@@ -1,0 +1,20 @@
+# Temporary diagnostic route. Do not include in the permanent kustomization.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: argocd-backend-tls-probe
+  namespace: argocd
+spec:
+  parentRefs:
+    - name: argocd-external
+      sectionName: https
+  hostnames:
+    - argocd.tpcloudlab.co.uk
+  rules:
+    - matches:
+        - path:
+            type: Exact
+            value: /__argocd_tls_probe__
+      backendRefs:
+        - name: argocd-server
+          port: 80
